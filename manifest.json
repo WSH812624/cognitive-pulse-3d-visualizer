@@ -1,0 +1,40 @@
+{
+  "package_type": "plugin",
+  "id": "cognitive-pulse-3d-visualizer",
+  "name": "cognitive-pulse-3d-visualizer",
+  "display_name": "Cognitive Pulse 3D Visualizer",
+  "version": "0.1.0",
+  "description": "面向 openJiuwen 的 3D 智能体认知脉冲实时可视化插件（100% 纯 MIT 合规）：内置 AgentRail（自动按生命周期点亮感知/记忆/推理/工具/反思/输出节点）+ 3 个 openJiuwen Tool + 零外部依赖本地 HTTP/SSE 服务 + 离线 Three.js 3D 交互面板。默认采用纯代码生成的程序化双半球神经网络外壳（零 CC BY-SA 网格夹带、约 500KB 断网秒开），并保留本地拖拽/--mesh-dir 可选 OBJ 槽位；支持大脑历程回放、与上次运行对比、个人节点标记落盘，以及防误导安全抑制规则（refused/withdrawn/overturned/safety_pause 自动熄灯 + 非脑测量声明）。源码仓库：https://github.com/WSH812624/cognitive-pulse-3d-visualizer",
+  "tags": [
+    "visualization",
+    "3d",
+    "threejs",
+    "observability",
+    "telemetry",
+    "sse",
+    "rail",
+    "tool"
+  ],
+  "license": "MIT",
+  "repository": "https://github.com/WSH812624/cognitive-pulse-3d-visualizer",
+  "rails": [
+    {
+      "file": "rail.py",
+      "class": "CognitivePulseVisualizerRail"
+    }
+  ],
+  "tools": [
+    {
+      "file": "tools.py",
+      "class": "EmitCognitivePulseTool"
+    },
+    {
+      "file": "tools.py",
+      "class": "CompareCognitiveRunsTool"
+    },
+    {
+      "file": "tools.py",
+      "class": "VisualizerServerTool"
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "meta": {
+    "name": "Cognitive Pulse 3D · 智能体认知神经网",
+    "version": "0.1.0",
+    "license": "MIT",
+    "disclaimer": "智能体认知状态概念示意 · 非真实脑电/脑成像测量或临床诊断",
+    "coordinateSpace": "Normalized Dual-Hemisphere Cognitive Space (mm-scale)"
+  },
+  "nodes": [
+    {
+      "id": "perception",
+      "label": "感 知",
+      "en": "Perception",
+      "group": "input",
+      "color": "#00D4FF",
+      "position": [-42.5, -14.5, 24.8],
+      "desc": "接收用户输入、多模态线索或外部环境观察"
+    },
+    {
+      "id": "memory",
+      "label": "记 忆",
+      "en": "Memory",
+      "group": "memory",
+      "color": "#9D4EDD",
+      "position": [-26.0, -26.5, -21.7],
+      "desc": "上下文检索、长期记忆召回与授权核对"
+    },
+    {
+      "id": "reason",
+      "label": "推 理",
+      "en": "Reasoning",
+      "group": "core",
+      "color": "#00FF88",
+      "position": [-11.0, 32.0, 18.0],
+      "desc": "模型推演、子目标分解与路径规划"
+    },
+    {
+      "id": "tools",
+      "label": "工 具",
+      "en": "Tools",
+      "group": "action",
+      "color": "#FFB300",
+      "position": [38.5, -48.0, 21.0],
+      "desc": "外部工具调用、代码执行与结构化检索"
+    },
+    {
+      "id": "reflect",
+      "label": "反 思",
+      "en": "Reflection",
+      "group": "meta",
+      "color": "#FF4D6D",
+      "position": [8.5, 31.0, -16.5],
+      "desc": "冲突监控、护栏审计、边界校验与元认知复盘"
+    },
+    {
+      "id": "output",
+      "label": "输 出",
+      "en": "Output",
+      "group": "action",
+      "color": "#FF8800",
+      "position": [-39.0, 2.0, 22.0],
+      "desc": "最终回复交付、结构化动作落地"
+    },
+    {
+      "id": "language",
+      "label": "语 言",
+      "en": "Language",
+      "group": "input",
+      "color": "#4DA3FF",
+      "position": [47.0, 17.5, -7.5],
+      "desc": "自然语言组织、语义转译与措辞校准"
+    },
+    {
+      "id": "self",
+      "label": "自 我",
+      "en": "Hub",
+      "group": "hub",
+      "color": "#F8FAFC",
+      "position": [-12.0, -16.0, -5.0],
+      "desc": "会话全局中枢、目标切换与跨模块广播"
+    }
+  ],
+  "edges": [
+    { "from": "perception", "to": "memory", "weight": 0.90 },
+    { "from": "perception", "to": "reason", "weight": 0.80 },
+    { "from": "perception", "to": "language", "weight": 0.70 },
+    { "from": "language", "to": "reason", "weight": 0.75 },
+    { "from": "memory", "to": "reason", "weight": 0.85 },
+    { "from": "memory", "to": "reflect", "weight": 0.45 },
+    { "from": "reason", "to": "tools", "weight": 0.80 },
+    { "from": "tools", "to": "reason", "weight": 0.60 },
+    { "from": "reason", "to": "reflect", "weight": 0.70 },
+    { "from": "reflect", "to": "reason", "weight": 0.50 },
+    { "from": "reason", "to": "output", "weight": 0.90 },
+    { "from": "output", "to": "perception", "weight": 0.30 },
+    { "from": "self", "to": "reason", "weight": 0.35 },
+    { "from": "self", "to": "memory", "weight": 0.30 },
+    { "from": "self", "to": "perception", "weight": 0.30 },
+    { "from": "self", "to": "reflect", "weight": 0.30 },
+    { "from": "self", "to": "output", "weight": 0.25 }
+  ],
+  "presets": {
+    "对话一轮": {
+      "label": "对话一轮",
+      "desc": "感知 → 记忆 → 推理 → 语言 → 输出",
+      "steps": [
+        ["perception", 0.90, 0],
+        ["memory", 0.80, 260],
+        ["reason", 1.00, 600],
+        ["language", 0.80, 900],
+        ["output", 0.95, 1180]
+      ]
+    },
+    "记忆检索": {
+      "label": "记忆检索",
+      "desc": "感知线索触发记忆回放，再交由反思与推理裁决",
+      "steps": [
+        ["perception", 0.75, 0],
+        ["memory", 1.00, 280],
+        ["reflect", 0.82, 650],
+        ["reason", 0.90, 980]
+      ]
+    },
+    "工具调用": {
+      "label": "工具调用",
+      "desc": "推理发起工具执行，结果回灌推理后输出",
+      "steps": [
+        ["reason", 0.90, 0],
+        ["tools", 1.00, 320],
+        ["reason", 0.85, 760],
+        ["output", 0.92, 1100]
+      ]
+    },
+    "反思复盘": {
+      "label": "反思复盘",
+      "desc": "护栏与元认知发现冲突，回查记忆并修正推理",
+      "steps": [
+        ["reason", 0.80, 0],
+        ["reflect", 1.00, 280],
+        ["memory", 0.88, 680],
+        ["reason", 0.84, 1020]
+      ]
+    },
+    "全局觉醒": {
+      "label": "全局觉醒",
+      "desc": "中枢节点向全网广播，点亮整条智能体回路",
+      "steps": [
+        ["self", 1.00, 0],
+        ["perception", 0.75, 220],
+        ["memory", 0.75, 280],
+        ["reason", 0.80, 340],
+        ["reflect", 0.75, 400],
+        ["tools", 0.75, 460],
+        ["language", 0.75, 520],
+        ["output", 0.80, 580]
+      ]
+    }
+  },
+  "simulation": {
+    "decay": 0.965,
+    "spread": 0.055,
+    "threshold": 0.02,
+    "edgePulseSpeed": 0.9
+  }
+}

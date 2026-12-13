@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cognitive-pulse-3d-visualizer"
+version = "0.1.0"
+description = "Pure-MIT 3D Agent Cognitive Pulse Visualizer plugin (AgentRail + Tools + SSE + Offline Three.js) for openJiuwen"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "WSH812624" }]
+keywords = ["openjiuwen", "agent", "visualization", "threejs", "sse", "observability"]
+dependencies = []
+
+[project.scripts]
+cognitive-pulse-viz = "cognitive_pulse_viz.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["cognitive_pulse_viz*"]
+
+[tool.setuptools.package-data]
+cognitive_pulse_viz = [
+    "web/*",
+    "web/css/*",
+    "web/config/*",
+    "web/js/*",
+    "web/vendor/three/build/*",
+    "web/vendor/three/examples/jsm/controls/*",
+    "web/vendor/three/examples/jsm/loaders/*",
+    "web/vendor/three/examples/jsm/postprocessing/*",
+    "web/vendor/three/examples/jsm/shaders/*",
+]

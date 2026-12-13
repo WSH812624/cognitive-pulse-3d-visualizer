@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cognitive Pulse 3D · openJiuwen 智能体认知脉冲可视化</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2306080f' stroke='%2338bdf8' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%2300ff88'/%3E%3C/svg%3E" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/build/three.module.js",
+        "three/addons/": "/vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <div id="viewport" aria-label="3D Cognitive Pulse Viewport"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <strong>Cognitive Pulse <span>3D</span></strong>
+      <span class="badge badge-mit" id="shell-badge">MIT 程序化双半球壳</span>
+      <span class="badge badge-sse" id="bridge-badge">SSE 连接中…</span>
+    </div>
+    <div class="disclaimer" id="disclaimer-banner" role="status">
+      智能体认知状态概念示意 · 非真实脑电/脑成像测量或临床诊断
+    </div>
+    <div class="top-actions">
+      <label class="btn btn-ghost" for="obj-upload" title="可选加载用户自备的本地 .obj 网格（插件包默认 100% 纯 MIT 程序化外壳）">
+        载入本地 OBJ
+      </label>
+      <input id="obj-upload" type="file" accept=".obj" multiple hidden />
+      <button id="btn-procedural" class="btn btn-ghost" type="button" hidden>恢复程序化壳</button>
+      <button id="btn-reset-view" class="btn btn-ghost" type="button">复位视角</button>
+    </div>
+  </header>
+
+  <aside class="panel panel-left">
+    <section class="card">
+      <div class="section-title">发起一次认知历程</div>
+      <div class="ask-row">
+        <input id="ask-input" type="text" maxlength="200" placeholder="输入一句提问，或点演示…" />
+      </div>
+      <div class="btn-row">
+        <button id="btn-ask" class="btn btn-primary" type="button">新建历程</button>
+        <button id="btn-demo" class="btn btn-accent" type="button">6 步演示</button>
+        <button id="btn-suppress" class="btn btn-danger" type="button" title="验证安全抑制规则：清空当前高亮并挂出安全抑制状态">安全抑制</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">认知节点 <span class="hint-inline">点击点亮 · 键盘 1–8</span></div>
+      <ul id="node-list" class="node-list"></ul>
+    </section>
+
+    <section class="card">
+      <div class="section-title">回路预设</div>
+      <div id="preset-list" class="preset-grid"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">动力学与显示</div>
+      <div class="ctrl-row">
+        <label>衰减 <span id="v-decay">0.965</span></label>
+        <input id="s-decay" type="range" min="0.90" max="0.995" step="0.001" value="0.965" />
+      </div>
+      <div class="ctrl-row">
+        <label>扩散 <span id="v-spread">0.055</span></label>
+        <input id="s-spread" type="range" min="0" max="0.20" step="0.005" value="0.055" />
+      </div>
+      <div class="ctrl-row">
+        <label>时间缩放 <span id="v-speed">1.0×</span></label>
+        <input id="s-speed" type="range" min="0.2" max="3.0" step="0.1" value="1.0" />
+      </div>
+      <div class="ctrl-row">
+        <label>辉光 <span id="v-bloom">0.42</span></label>
+        <input id="s-bloom" type="range" min="0" max="1.6" step="0.02" value="0.42" />
+      </div>
+      <div class="toggles">
+        <button class="tgl active" data-toggle="shell" type="button">外壳</button>
+        <button class="tgl active" data-toggle="edges" type="button">连线</button>
+        <button class="tgl active" data-toggle="labels" type="button">标签</button>
+        <button class="tgl" data-toggle="rotate" type="button">自转</button>
+      </div>
+    </section>
+  </aside>
+
+  <aside class="panel panel-right">
+    <section class="card">
+      <div class="section-title">
+        <span>大脑历程</span>
+        <span class="meta-text" id="journey-meta">等待脉冲…</span>
+      </div>
+      <div id="suppression-alert" class="suppression-alert" hidden role="alert"></div>
+      <div id="journey-question" class="journey-question" hidden></div>
+      <ol id="journey-list" class="journey-list"></ol>
+      <div id="journey-empty" class="empty-hint">
+        等待 openJiuwen <code>AgentRail</code> / <code>Tool</code> 或下方 API 推送脉冲；也可以点击左侧「6 步演示」立刻体验。
+      </div>
+      <div class="btn-row" style="margin-top:8px;">
+        <button id="btn-replay" class="btn btn-ghost" type="button" disabled>重播这次</button>
+        <button id="btn-clear" class="btn btn-ghost" type="button">清空高亮</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">与上次历程对比</div>
+      <div id="diff-chips" class="diff-chips">
+        <span class="empty-hint">跑完两次历程后自动显示节点差异</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">节点标记 <span class="hint-inline">marks.jsonl</span></div>
+      <ul id="mark-list" class="mark-list">
+        <li class="empty-hint">点击左侧节点旁的 ✎ 添加个人思考备注</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <div class="section-title">openJiuwen 接入</div>
+      <div class="api-box">
+        <code>POST /api/mine/event</code><br />
+        <code>{"node":"reason","intensity":0.9,"note":"规划下一步"}</code>
+      </div>
+      <div id="status-line" class="status-line">初始化 3D 场景…</div>
+    </section>
+  </aside>
+
+  <dialog id="mark-dialog" class="modal">
+    <form id="mark-form" method="dialog">
+      <h3>添加节点标记 · <span id="mark-node-title"></span></h3>
+      <p class="modal-sub">备注仅记录你自己的观察，不会改写智能体运行结论。</p>
+      <textarea id="mark-text" rows="3" maxlength="300" required placeholder="例如：这一步工具回灌后推理明显收敛…"></textarea>
+      <div class="btn-row">
+        <button class="btn btn-primary" type="submit">保存标记</button>
+        <button id="mark-cancel" class="btn btn-ghost" type="button">取消</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
